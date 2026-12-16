@@ -3,6 +3,7 @@
 为 **DeepSeek Harness (DSH)** 打造的《狼与香辛料》赫萝侧栏品牌插件：把左侧栏顶部的官方图标与 wordmark 换成赫萝头像圆标 + 三行排版。
 
 ![预览](assets/brand-preview.png)
+![图标效果](icons/preview-result.png)
 
 ## 效果
 
@@ -36,6 +37,41 @@
 
 > 仅建议与 `dsh-theme-holo`（赫萝主题）搭配使用；单独安装同样生效。
 
+## 应用 / 桌面 / 托盘图标（Windows）
+
+仓库里的 `icons/` 是一套同源的赫萝 Windows 图标，`scripts/reapply-icon.ps1` 可一把替换：
+
+| 文件 | 用途 |
+|---|---|
+| `icons/holo-tileE.ico` | **软件图标**：内嵌进 `DeepSeek Harness.exe`，任务栏 / Alt-Tab / 窗口图标都走它；多尺寸 16/20/24/32/40/48/64/96/128/256 |
+| `icons/holo-tileE.ico` | **桌面 / 开始菜单 / 任务栏固定快捷方式图标**：脚本把 `.lnk` 的 `IconLocation` 指向它 |
+| `icons/holo-tray.ico` | **小图标**：系统托盘 `resources/tray.ico` |
+| `icons/holo-tileE-512.png` | 窗口图标 PNG：`resources/icon.png`（512px；另有 `holo-256.png` 备用） |
+| `icons/preview-result.png` | 效果预览 |
+
+一键应用（PowerShell）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\reapply-icon.ps1 -Install "E:\dsh"
+# 如需指定 rcedit：
+powershell -ExecutionPolicy Bypass -File scripts\reapply-icon.ps1 -Install "E:\dsh" -Rcedit "C:\path\rcedit-x64.exe"
+```
+
+脚本做的事：
+
+1. 用 rcedit 把 `holo-tileE.ico` 写进 `DeepSeek Harness.exe`（先打副本、用 `ELECTRON_RUN_AS_NODE` 自检可执行再替换；原 exe 首次备份为 `DeepSeek Harness.exe.orig`）；
+2. 替换 `resources\tray.ico` 与 `resources\icon.png`（首次备份 `.orig`）；
+3. 改写开始菜单 / 桌面 / 任务栏固定项的 `.lnk` 的 `IconLocation` 指向 `holo-tileE.ico`；
+4. 运行 `ie4uinit.exe -show` 刷新图标缓存。
+
+**完成后请完全退出 DSH 再重新打开**——正在运行的进程图标要重启才会重画。
+
+rcedit 不在 PATH 时会依次找 `scripts\rcedit-x64.exe`、`%TEMP%\rcedit-x64.exe`；都没有就 `npm pack rcedit`，解压取 `package\bin\rcedit-x64.exe` 放进来。
+
+> **DSH 升级 / 重装会覆盖 exe、`tray.ico`、`icon.png`**（这就是「图标变回小鲸鱼」的原因），升级后重跑脚本即可。
+> 不想跑脚本时：右键桌面快捷方式 → 属性 → 更改图标 → 选 `icons\holo-tileE.ico`（只影响快捷方式，不含 exe 内嵌图标与托盘）。
+> 仅支持 Windows（exe 图标与 `.lnk`）；Web 版 / 其他系统只用侧栏品牌即可。
+
 ## 兼容性
 
 - 测试环境：DSH `0.3.0-rc.2`（Desktop，Windows）。
@@ -60,6 +96,8 @@
 | `build-client.py` | 由 `assets/brand-avatar.b64` 重建 `client.js` |
 | `assets/brand-avatar.b64` / `brand-avatar.png` | 侧栏头像（base64 / PNG） |
 | `assets/brand-preview.png` | 预览图 |
+| `icons/holo-tileE.ico` / `holo-tray.ico` / `holo-tileE-512.png` / `holo-256.png` | 应用 / 托盘 / 快捷方式图标与窗口 PNG |
+| `scripts/reapply-icon.ps1` | 一键重打 exe / 托盘 / icon.png / 快捷方式图标（Windows） |
 
 ## License
 
