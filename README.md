@@ -37,9 +37,30 @@
 
 > 仅建议与 `dsh-theme-holo`（赫萝主题）搭配使用；单独安装同样生效。
 
+## 插件页卡片与一键把赫萝图标贴回 DSH
+
+装好后，在「插件」列表里这一条会显示赫萝头像（`package.json` 的 `icon` 字段 +
+`locale/*.json` 的本地化标题/描述），点进去详情页顶部会有一张专属的「赫萝」卡片：
+
+- 上面是 84px 的赫萝头像圆标 + 标题「赫萝」+「狼与香辛料 · Spice and Wolf」；
+- 一行状态 chip：当前 DSH 版本、图标是否已是赫萝（程序 / 托盘 / 窗口 PNG 三项）；
+- 一个按钮 **「把赫萝图标贴回 DSH」**，点了直接在宿主里跑重打流程（写 exe 内嵌图标、
+  替换 `tray.ico` 与 `icon.png`、改开始菜单/桌面/任务栏快捷方式），几秒后返回日志；
+- 一段说明回答「**为什么这里有个按钮**」：DSH 每次升级都会用新版安装包覆盖程序、托盘与
+  窗口图标，桌面和任务栏里的赫萝会变回默认小鲸鱼；这个按钮就是把赫萝贴回去，不必再开终端。
+
+实现上：
+
+- 浏览器半通过 `plugins.bundle.config`（key 为包名）/ `plugins.row.config`（key 为
+  `<包名>#brand-holo`）两个插槽注册这张卡片；
+- 宿主半注册两条需要登录的路由：`GET /brand-holo/icon/status` 返回状态 JSON，
+  `POST /brand-holo/icon/reapply` 执行 `scripts/reapply-icon.ps1` 并回传日志；
+- 仅 Windows 可用（其他平台显示不支持并禁用按钮）；点完按钮后**完全退出并重开 DSH** 才会在任务栏看到新图标。
+
 ## 应用 / 桌面 / 托盘图标（Windows）
 
-仓库里的 `icons/` 是一套同源的赫萝 Windows 图标，`scripts/reapply-icon.ps1` 可一把替换：
+仓库里的 `icons/` 是一套同源的赫萝 Windows 图标，`scripts/reapply-icon.ps1` 可一把替换
+（插件页的按钮调用的就是它；仓库已随带 `scripts/rcedit-x64.exe`，不必另装）：
 
 | 文件 | 用途 |
 |---|---|
@@ -74,7 +95,7 @@ rcedit 不在 PATH 时会依次找 `scripts\rcedit-x64.exe`、`%TEMP%\rcedit-x64
 
 ## 兼容性
 
-- 测试环境：DSH `0.3.0-rc.2`（Desktop，Windows）。
+- 测试环境：DSH `0.3.0-rc.2` / `0.3.0-rc.3`（Desktop，Windows）。
 - `engines.dsh: ">=0.3.0-rc.2 <0.4.0-0"`。
 - 选择器依赖侧栏品牌区的类名（`[class*="brandMark"]` / `[class*="brandName"]`，CSS-module 哈希后缀不敏感）；如未来 DSH 改名，插件会退化为「不产生视觉效果」而不会报错。
 

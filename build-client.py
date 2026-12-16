@@ -1,12 +1,15 @@
 """Regenerate client.js from assets/brand-avatar.b64 (UTF-8 safe, no PowerShell round-trip).
 
 Usage:  python build-client.py
+Reads the package name from package.json so the same generator works for the
+local `@local/brand-holo` package and the public `dsh-brand-holo` package.
 """
 import json
 import os
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-PACKAGE = "dsh-brand-holo"
+with open(os.path.join(BASE, "package.json"), encoding="utf-8") as fh:
+    PACKAGE = json.load(fh)["name"]
 with open(os.path.join(BASE, "assets", "brand-avatar.b64"), encoding="utf-8") as fh:
     b64 = fh.read().strip()
 
@@ -105,28 +108,167 @@ CSS = r"""
   color: var(--dsw-alias-label-caption, #A5947C);
   opacity: 0.95;
 }
+
+/* ---- plugin page card ------------------------------------------------- */
+.hb-card {
+  position: relative;
+  margin: 2px 0 10px;
+  padding: 22px 20px 18px;
+  border-radius: 16px;
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(128, 96, 48, .22));
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(224, 174, 92, .18), rgba(224, 174, 92, 0) 70%),
+    var(--dsw-alias-bg-layer-2, rgba(255, 255, 255, .04));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.hb-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 2px solid rgba(224, 174, 92, .65);
+  box-shadow: 0 0 0 4px rgba(224, 174, 92, .16), 0 6px 18px rgba(0, 0, 0, .18);
+  object-fit: cover;
+  background: #fff9ef;
+  flex: none;
+}
+
+.hb-name {
+  margin: 4px 0 0;
+  font-family: "KaiTi", "STKaiti", "楷体", "Kaiti SC", "Songti SC", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  text-indent: 3px;
+  color: var(--dsw-alias-label-primary, #33291C);
+}
+
+.hb-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 1.4px;
+  color: var(--dsw-alias-label-secondary, #8C7A61);
+}
+
+.hb-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.hb-chip {
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));
+  color: var(--dsw-alias-label-secondary, #8C7A61);
+  background: var(--dsw-alias-bg-layer-1, transparent);
+}
+
+.hb-chip[data-ok="1"] {
+  color: var(--dsw-alias-label-primary, #33291C);
+  border-color: rgba(224, 174, 92, .55);
+  background: rgba(224, 174, 92, .13);
+}
+
+.hb-why {
+  margin: 4px 0 0;
+  max-width: 560px;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: left;
+  color: var(--dsw-alias-label-secondary, #8C7A61);
+}
+
+.hb-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 110, 50, .55);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  cursor: pointer;
+  color: #fff8ea;
+  background: linear-gradient(135deg, #b8863f, #8a5a22);
+  box-shadow: 0 4px 14px rgba(120, 80, 30, .28), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.hb-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 18px rgba(120, 80, 30, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+.hb-btn:active:not(:disabled) { transform: translateY(0); }
+.hb-btn:disabled { opacity: .62; cursor: default; }
+
+.hb-note {
+  margin: 2px 0 0;
+  max-width: 560px;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-wrap;
+  color: var(--dsw-alias-label-secondary, #8C7A61);
+}
+
+.hb-note[data-error="1"] { color: var(--dsw-alias-label-error, #B4432F); }
+
+.hb-log {
+  margin: 0;
+  max-width: 560px;
+  max-height: 120px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1, rgba(0, 0, 0, .04));
+  color: var(--dsw-alias-label-secondary, #8C7A61);
+  font: 11px/1.5 Consolas, monospace;
+  text-align: left;
+  white-space: pre-wrap;
+}
 """.replace("__AVATAR__", b64)
 
 js = """// Holo brand — browser half.
 //
-// The sidebar renders the official mark and wordmark into the
-// `sidebar.brand.mark` / `sidebar.brand.name` slots. Rather than fight the slot
-// registry, this module hides their contents with CSS and parks its own lockup
-// inside the name box: a portrait mark plus 赫萝 / 狼与香辛料 / Spice and Wolf.
-// A MutationObserver re-parks the lockup if the host re-renders the sidebar.
+// 1. Replaces the sidebar mark/wordmark with a Holo portrait + a
+//    赫萝 / 狼与香辛料 / Spice and Wolf lockup (CSS + MutationObserver).
+// 2. Contributes the bundle/row config card on this plugin's own page in the
+//    plugin manager: a hero with the Holo avatar, a status line and a button
+//    that re-stamps the desktop icon after a DSH update.
 window.__ModuleLoader__.load({
   id: __PACKAGE__,
   factory(require) {
+    const PACKAGE = __PACKAGE__
+    const AVATAR = 'data:image/png;base64,__AVATAR_B64__'
     const CSS = __CSS__
     const TITLE = __TITLE__
     const CN = __CN__
     const EN = __EN__
-    const TAG = __PACKAGE__ + '/brand.css'
+    const TAG = PACKAGE + '/brand.css'
+
+    let React = null
+    try { React = require('react') } catch (error) { React = null }
 
     const mountStyle = () => {
       if (document.querySelector('style[data-plugin-css="' + TAG + '"]') !== null) return
       const tag = document.createElement('style')
-      tag.dataset.plugin = __PACKAGE__
+      tag.dataset.plugin = PACKAGE
       tag.dataset.pluginCss = TAG
       tag.textContent = CSS
       document.head.appendChild(tag)
@@ -191,6 +333,84 @@ window.__ModuleLoader__.load({
       }
     }
 
+    const makeCard = () => {
+      const h = React.createElement
+      return function HoloBrandPageCard() {
+        const [status, setStatus] = React.useState(null)
+        const [busy, setBusy] = React.useState(false)
+        const [note, setNote] = React.useState('')
+        const [log, setLog] = React.useState([])
+        const [failed, setFailed] = React.useState(false)
+
+        const loadStatus = React.useCallback(() => {
+          fetch('/brand-holo/icon/status', { cache: 'no-store' })
+            .then((res) => res.ok ? res.json() : null)
+            .then((data) => { if (data !== null) setStatus(data) })
+            .catch(() => { /* host route unavailable */ })
+        }, [])
+
+        React.useEffect(() => { loadStatus() }, [loadStatus])
+
+        const apply = async () => {
+          if (busy) return
+          setBusy(true)
+          setNote('正在把赫萝贴回去…')
+          setLog([])
+          setFailed(false)
+          try {
+            const res = await fetch('/brand-holo/icon/reapply', { method: 'POST' })
+            let data = null
+            try { data = await res.json() } catch (error) { data = null }
+            if (res.ok && data !== null && data.ok) {
+              setNote('赫萝图标已重新贴好。完全退出并重新打开 DSH 后生效。')
+              if (Array.isArray(data.log)) setLog(data.log)
+              if (data.status) setStatus(data.status)
+            } else {
+              setFailed(true)
+              setNote('重打失败：' + ((data && data.error) || ('HTTP ' + res.status)))
+              if (data && Array.isArray(data.log)) setLog(data.log)
+            }
+          } catch (error) {
+            setFailed(true)
+            setNote('重打失败：' + String(error && error.message ? error.message : error))
+          } finally {
+            setBusy(false)
+          }
+        }
+
+        const chips = []
+        let unsupported = false
+        if (status !== null) {
+          if (status.unsupported || status.ok === false) {
+            unsupported = true
+            chips.push(h('span', { key: 's0', className: 'hb-chip' }, status.error || '仅支持 Windows'))
+          } else {
+            if (status.version) chips.push(h('span', { key: 'v', className: 'hb-chip' }, 'DSH ' + status.version))
+            if (status.exePatched === true && status.trayOk && status.pngOk) {
+              chips.push(h('span', { key: 'st', className: 'hb-chip', 'data-ok': '1' }, '图标：已是赫萝'))
+            } else if (status.exePatched === false || status.trayOk === false || status.pngOk === false) {
+              chips.push(h('span', { key: 'st', className: 'hb-chip' }, '图标：被更新顶回了小鲸鱼'))
+            } else {
+              chips.push(h('span', { key: 'st', className: 'hb-chip' }, '图标状态未知'))
+            }
+          }
+        }
+
+        return h('div', { className: 'hb-card' },
+          h('img', { className: 'hb-avatar', src: AVATAR, alt: '', draggable: false }),
+          h('div', { className: 'hb-name' }, TITLE),
+          h('div', { className: 'hb-sub' }, CN + ' · ' + EN),
+          chips.length > 0 ? h('div', { className: 'hb-chip-row' }, chips) : null,
+          h('p', { className: 'hb-why' },
+            '为什么这里有个按钮？DSH 每次升级都会用新版安装包覆盖程序、托盘与窗口图标——桌面和任务栏里的赫萝就变回了默认的小鲸鱼。'
+            + '点下面的按钮，把程序图标、托盘图标与快捷方式一起重新贴回来；原版文件会自动备份为 .orig，重开 DSH 后生效。'),
+          h('button', { type: 'button', className: 'hb-btn', disabled: busy || unsupported, onClick: apply },
+            busy ? '正在贴回去…' : '把赫萝图标贴回 DSH'),
+          note !== '' ? h('p', { className: 'hb-note', 'data-error': failed ? '1' : undefined }, note) : null,
+          log.length > 0 ? h('pre', { className: 'hb-log' }, log.join('\\n')) : null)
+      }
+    }
+
     return {
       name: 'brandHolo',
       apply(ctx) {
@@ -199,14 +419,32 @@ window.__ModuleLoader__.load({
         } else {
           mount()
         }
+        if (React !== null && ctx !== undefined && ctx !== null && typeof ctx.inject === 'function') {
+          ctx.inject(['slots'], (sctx) => {
+            const Card = makeCard()
+            sctx.slots.inject('plugins.bundle.config', () => sctx.slots.register({
+              name: 'plugins.bundle.config',
+              key: PACKAGE,
+            }, (props) => {
+              if (props && props.view === 'summary') return '赫萝图标与侧栏品牌'
+              return React.createElement(Card, null)
+            }))
+            sctx.slots.inject('plugins.row.config', () => sctx.slots.register({
+              name: 'plugins.row.config',
+              key: PACKAGE + '#brand-holo',
+            }, (props) => {
+              if (props && props.view === 'summary') return '赫萝图标与侧栏品牌'
+              return React.createElement(Card, null)
+            }))
+          })
+        }
       },
     }
   },
 })
-""".replace("__CSS__", json.dumps(CSS)).replace("__TITLE__", json.dumps(TITLE)).replace("__CN__", json.dumps(CN)).replace("__EN__", json.dumps(EN)).replace("__PACKAGE__", json.dumps(PACKAGE))
+""".replace("__CSS__", json.dumps(CSS)).replace("__TITLE__", json.dumps(TITLE)).replace("__CN__", json.dumps(CN)).replace("__EN__", json.dumps(EN)).replace("__PACKAGE__", json.dumps(PACKAGE)).replace("__AVATAR_B64__", b64)
 
 path = os.path.join(BASE, "client.js")
 with open(path, "w", encoding="utf-8", newline="\n") as fh:
     fh.write(js)
-print("wrote", path, os.path.getsize(path))
-print("title:", TITLE)
+print("wrote", path, os.path.getsize(path), "package", PACKAGE)

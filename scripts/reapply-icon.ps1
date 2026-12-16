@@ -18,10 +18,12 @@ param(
     [string]$Icon = '',
     [string]$TrayIcon = '',
     [string]$PngIcon = '',
-    [string]$Rcedit = ''
+    [string]$Rcedit = '',
+    [switch]$Status
 )
 
 $ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $assetDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'icons'
 if (-not $Icon) { $Icon = Join-Path $assetDir 'holo-tileE.ico' }
@@ -61,6 +63,30 @@ $res = Join-Path $root 'resources'
 $exe = Join-Path $root 'DeepSeek Harness.exe'
 $tray = Join-Path $res 'tray.ico'
 $png = Join-Path $res 'icon.png'
+
+if ($Status) {
+    Add-Type -AssemblyName System.Drawing
+    function IconHash([string]$p) {
+        try {
+            $ic = [System.Drawing.Icon]::ExtractAssociatedIcon($p)
+            $bmp = $ic.ToBitmap()
+            $ms = New-Object IO.MemoryStream
+            $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+            $sha = [System.Security.Cryptography.SHA256]::Create().ComputeHash($ms.ToArray())
+            ($sha | ForEach-Object { $_.ToString('x2') }) -join ''
+        } catch { $null }
+    }
+    $backup = Join-Path $root 'DeepSeek Harness.exe.orig'
+    $exePatched = $null
+    if (Test-Path $backup) { $exePatched = ((IconHash $exe) -ne (IconHash $backup)) }
+    $trayOk = (Test-Path $tray) -and ((Get-FileHash -LiteralPath $tray -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $TrayIcon -Algorithm SHA256).Hash)
+    $pngOk = (Test-Path $png) -and ((Get-FileHash -LiteralPath $png -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $PngIcon -Algorithm SHA256).Hash)
+    $ver = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion
+    $info = @{ ok = $true; install = $root; version = $ver; exePatched = $exePatched; trayOk = [bool]$trayOk; pngOk = [bool]$pngOk; backup = (Test-Path $backup) }
+    Write-Output ($info | ConvertTo-Json -Compress)
+    exit 0
+}
+
 Write-Host "install: $root"
 
 $rc = Find-Rcedit
@@ -86,10 +112,17 @@ if ($p.ExitCode -ne 0 -or $probe -notmatch '42') {
     throw "patched exe failed its self-test (exit $($p.ExitCode)); original untouched"
 }
 
-# 3. swap, keeping the signed original for rollback (first run only)
+# 3. swap, keeping the signed original for rollback (first run only).
+# A running exe cannot be deleted, but it CAN be renamed aside — so when the
+# backup already exists, rename the current exe to *.prev instead of deleting it.
 $backup = Join-Path $root 'DeepSeek Harness.exe.orig'
+$previous = Join-Path $root 'DeepSeek Harness.exe.prev'
+if (Test-Path $previous) { Remove-Item -LiteralPath $previous -Force -ErrorAction SilentlyContinue }
 if (-not (Test-Path $backup)) { Move-Item -LiteralPath $exe -Destination $backup -Force }
-else { Remove-Item -LiteralPath $exe -Force }
+else {
+    try { Move-Item -LiteralPath $exe -Destination $previous -Force }
+    catch { Remove-Item -LiteralPath $exe -Force }
+}
 Move-Item -LiteralPath $patch -Destination $exe -Force
 Write-Host "exe patched (backup: $backup)"
 
@@ -125,4 +158,4 @@ foreach ($dir in $dirs) {
 }
 
 & ie4uinit.exe -show
-Write-Host 'done — fully quit and reopen DSH to see the new taskbar icon'
+Write-Host 'done - fully quit and reopen DSH to see the new taskbar icon'
