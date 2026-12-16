@@ -1,0 +1,54 @@
+{
+  "name": "dsh-brand-holo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Holo (Spice and Wolf) sidebar brand for DeepSeek Harness: replaces the sidebar mark/wordmark with a portrait and a 赫萝 / 狼与香辛料 / Spice and Wolf lockup.",
+  "license": "MIT",
+  "author": "mwell3671",
+  "icon": "assets/brand-avatar.png",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mwell3671/dsh-brand-holo.git"
+  },
+  "homepage": "https://github.com/mwell3671/dsh-brand-holo#readme",
+  "bugs": {
+    "url": "https://github.com/mwell3671/dsh-brand-holo/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "brand",
+    "spice-and-wolf",
+    "holo"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "assets",
+    "build-client.py",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  }
+}

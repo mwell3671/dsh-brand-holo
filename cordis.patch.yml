@@ -1,0 +1,4 @@
+# dsh-brand-holo bundle patch: contributes one client-only row.
+- insert:
+    - id: brand-holo
+      name: dsh-brand-holo
