@@ -1,6 +1,6 @@
 # dsh-brand-holo
 
-为 **DeepSeek Harness (DSH)** 打造的《狼与香辛料》赫萝侧栏品牌插件：把左侧栏顶部的官方图标与 wordmark 换成赫萝头像圆标 + 三行排版。
+为 **DeepSeek Harness (DSH)** 打造的《狼与香辛料》赫萝侧栏插件：把左侧栏顶部的官方图标与 wordmark 换成赫萝头像圆标 + 三行排版。
 
 ![预览](assets/brand-preview.png)
 ![图标效果](icons/preview-result.png)
