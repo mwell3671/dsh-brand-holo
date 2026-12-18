@@ -18,7 +18,7 @@
 
 在 DSH 的「插件」页里点击「添加插件」，填入本仓库地址（`github:mwell3671/dsh-brand-holo` 或仓库链接）安装并启用。
 
-手动方式：把本目录放进 `~/.dsh/plugins/dsh-brand-holo`，在 profile（如 `~/.dsh/profiles/desktop`）的 `package.json` 中：
+手动安装：把本目录复制到 `~/.dsh/plugins/dsh-brand-holo`（Windows 下即 `C:\Users\<你>\.dsh\plugins\dsh-brand-holo`），再编辑 profile（如 `~/.dsh/profiles/desktop`）里的 `package.json`：
 
 ```jsonc
 {
@@ -36,6 +36,20 @@
 然后重启 DSH。
 
 > 仅建议与 `dsh-theme-holo`（赫萝主题）搭配使用；单独安装同样生效。
+
+## 截图
+
+DSH 左侧栏顶部的赫萝品牌区（头像 +「赫萝 / 狼与香辛料 / Spice and Wolf」）：
+
+![侧栏品牌区](docs/screenshots/sidebar-brand.png)
+
+开始菜单里的赫萝图标：
+
+![开始菜单图标](docs/screenshots/start-menu.png)
+
+固定在任务栏上的赫萝图标：
+
+![任务栏图标](docs/screenshots/taskbar.png)
 
 ## 插件页卡片与一键把赫萝图标贴回 DSH
 

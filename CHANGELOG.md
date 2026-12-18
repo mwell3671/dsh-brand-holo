@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 — 2026-12-18
+
+- `package.json` 的 `description` 改为清晰的中文简介（插件市场与插件页直接显示），不再显示英文。
+- README 新增「截图」章节：侧栏品牌区、开始菜单图标、任务栏图标；手动安装的措辞改顺。
+
 ## 1.2.1 — 2026-12-18
 
 - DSH `0.3.0-rc.3` compatibility metadata added (`dsh.compatibility.dshReleases` and `engines.dsh`).
