@@ -109,8 +109,8 @@ rcedit 不在 PATH 时会依次找 `scripts\rcedit-x64.exe`、`%TEMP%\rcedit-x64
 
 ## 兼容性
 
-- 测试环境：DSH `0.3.0-rc.2` / `0.3.0-rc.3`（Desktop，Windows）。
-- `engines.dsh: ">=0.3.0-rc.2 <0.4.0-0"`。
+- 测试环境：DSH `0.4.0-rc.1`（Desktop，Windows）；同时保留 `0.3.0-rc.2` / `0.3.0-rc.3` 的兼容声明。
+- `engines.dsh: ">=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0"`。
 - 选择器依赖侧栏品牌区的类名（`[class*="brandMark"]` / `[class*="brandName"]`，CSS-module 哈希后缀不敏感）；如未来 DSH 改名，插件会退化为「不产生视觉效果」而不会报错。
 
 ## 自定义

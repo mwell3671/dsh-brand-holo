@@ -1,6 +1,6 @@
 {
   "name": "dsh-brand-holo",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "type": "module",
   "description": "《狼与香辛料》赫萝侧栏品牌插件：把 DSH 左侧栏顶部的图标和标题换成赫萝头像 +「赫萝 / 狼与香辛料 / Spice and Wolf」，详情页还能一键把赫萝图标贴回程序、托盘和桌面/任务栏快捷方式。",
   "license": "MIT",

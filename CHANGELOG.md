@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 — 2026-12-28
+
+- Added DSH `0.4.0-rc.1` compatibility declaration; `engines.dsh` and `dsh.compatibility.dsh` now cover both the 0.3 line and `>=0.4.0-rc.1 <0.5.0-0`.
+- Verified on DSH Desktop `0.4.0-rc.1` (Windows): the Holo sidebar lockup renders after a full restart.
+- Refreshed the README compatibility section for the 0.4 release.
+
 ## 1.2.2 — 2026-12-18
 
 - `package.json` 的 `description` 改为清晰的中文简介（插件市场与插件页直接显示），不再显示英文。
